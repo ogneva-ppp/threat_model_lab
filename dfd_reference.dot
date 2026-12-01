@@ -1,0 +1,16 @@
+digraph DFD {
+ graph [rankdir=LR, bgcolor=white, fontname="DejaVu Sans", pad=0.25, nodesep=0.65, ranksep=0.85, splines=polyline, label="Оформление и оплата заказа — DFD", labelloc=t, fontsize=18];
+ node [shape=box, color=black, fontcolor=black, fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", penwidth=1.1];
+ edge [color=black, fontname="DejaVu Sans", fontsize=10, arrowsize=0.7];
+ subgraph cluster_internet {label="Интернет"; style=dashed; color=gray40; customer [label="Клиент\n(браузер)"];}
+ subgraph cluster_dmz {label="DMZ"; style=dashed; color=gray40; web [label="Веб-приложение\n(Frontend)",style=rounded];}
+ subgraph cluster_internal {label="Внутренняя сеть"; style=dashed; color=gray40; api [label="API-шлюз",style=rounded]; orders [label="Сервис\nзаказов",style=rounded]; db [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1">D1</TD><TD>БД заказов</TD></TR></TABLE>>]; redis [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1">D2</TD><TD>Redis: сессии</TD></TR></TABLE>>]; {rank=same; api; redis;} {rank=same; orders; db;} }
+ subgraph cluster_external {label="Внешний провайдер"; style=dashed; color=gray40; payment [label="Платёжный\nшлюз"];}
+ customer -> web [label="HTTPS: корзина"];
+ web -> api [label="HTTPS: запрос"];
+ api -> orders [label="gRPC: заказ"];
+ orders -> db [label="SQL: чтение/запись"];
+ orders -> payment [label="HTTPS: платёж"];
+ web -> redis [label="Redis: сессия"];
+ payment -> orders [label="HTTPS: статус",constraint=false];
+}
